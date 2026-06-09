@@ -1,0 +1,129 @@
+<div class="login-page d-flex align-items-center justify-content-center py-5 min-vh-100">
+  <div class="login-card" [@pageEnter] [@shake]="shakeForm">
+
+    <!-- Logo -->
+    <div class="text-center mb-4">
+      <div class="brand-icon">⚡</div>
+      <h2 class="fw-bold mt-2 mb-1">AuraEcommerce</h2>
+      <p class="text-muted small">Premium products, unbeatable prices</p>
+    </div>
+
+    <!-- Success state -->
+    <div *ngIf="success" class="text-center py-4" [@successCheck]>
+      <div class="success-check mx-auto mb-3">✓</div>
+      <div class="fw-semibold text-success">{{ activeTab === 'login' ? 'Signed in!' : 'Account created!' }}</div>
+      <div class="text-muted small mt-1">Redirecting...</div>
+    </div>
+
+    <!-- Tabs -->
+    <div *ngIf="!success">
+      <div class="tab-switcher mb-4">
+        <button class="tab-btn" [class.active]="activeTab === 'login'" (click)="switchTab('login')">Sign In</button>
+        <button class="tab-btn" [class.active]="activeTab === 'register'" (click)="switchTab('register')">Register</button>
+      </div>
+
+      <!-- Error alert -->
+      <div class="alert alert-danger py-2 small" *ngIf="errorMsg" [@errorSlide]>
+        ⚠️ {{ errorMsg }}
+      </div>
+
+      <!-- LOGIN FORM -->
+      <form *ngIf="activeTab === 'login'" [formGroup]="loginForm" (ngSubmit)="submit()" novalidate>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Email address</label>
+          <input class="form-control form-control-lg"
+            type="email" formControlName="email"
+            placeholder="you@example.com"
+            [class.is-invalid]="submitted && lf['email'].errors"
+            [class.is-valid]="submitted && !lf['email'].errors">
+          <div class="invalid-feedback" *ngIf="submitted && lf['email'].errors" [@errorSlide]>
+            Please enter a valid email address.
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Password</label>
+          <div class="input-group">
+            <input class="form-control form-control-lg"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="••••••••"
+              [class.is-invalid]="submitted && lf['password'].errors"
+              [class.is-valid]="submitted && !lf['password'].errors">
+            <button class="btn btn-outline-secondary" type="button" (click)="togglePassword()">
+              {{ showPassword ? '🙈' : '👁️' }}
+            </button>
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="submitted && lf['password'].errors" [@errorSlide]>
+            Password must be at least 6 characters.
+          </div>
+        </div>
+
+        <button class="btn btn-primary btn-lg w-100 ripple-btn fw-semibold" type="submit" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          {{ loading ? 'Signing in...' : 'Sign In' }}
+        </button>
+
+        <p class="text-center text-muted small mt-3 mb-0">
+          Don't have an account?
+          <a href="#" class="text-primary" (click)="$event.preventDefault(); switchTab('register')">Create one</a>
+        </p>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form *ngIf="activeTab === 'register'" [formGroup]="registerForm" (ngSubmit)="submit()" novalidate>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Full name</label>
+          <input class="form-control form-control-lg"
+            type="text" formControlName="name"
+            placeholder="Rahul Sharma"
+            [class.is-invalid]="submitted && rf['name'].errors"
+            [class.is-valid]="submitted && !rf['name'].errors">
+          <div class="invalid-feedback" *ngIf="submitted && rf['name'].errors" [@errorSlide]>
+            Name must be at least 2 characters.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">Email address</label>
+          <input class="form-control form-control-lg"
+            type="email" formControlName="email"
+            placeholder="you@example.com"
+            [class.is-invalid]="submitted && rf['email'].errors"
+            [class.is-valid]="submitted && !rf['email'].errors">
+          <div class="invalid-feedback" *ngIf="submitted && rf['email'].errors" [@errorSlide]>
+            Please enter a valid email address.
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="form-label fw-semibold small">Password</label>
+          <div class="input-group">
+            <input class="form-control form-control-lg"
+              [type]="showPassword ? 'text' : 'password'"
+              formControlName="password"
+              placeholder="Min. 6 characters"
+              [class.is-invalid]="submitted && rf['password'].errors"
+              [class.is-valid]="submitted && !rf['password'].errors">
+            <button class="btn btn-outline-secondary" type="button" (click)="togglePassword()">
+              {{ showPassword ? '🙈' : '👁️' }}
+            </button>
+          </div>
+          <div class="invalid-feedback d-block" *ngIf="submitted && rf['password'].errors" [@errorSlide]>
+            Password must be at least 6 characters.
+          </div>
+        </div>
+
+        <button class="btn btn-success btn-lg w-100 ripple-btn fw-semibold" type="submit" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          {{ loading ? 'Creating account...' : 'Create Account' }}
+        </button>
+
+        <p class="text-center text-muted small mt-3 mb-0">
+          Already have an account?
+          <a href="#" class="text-primary" (click)="$event.preventDefault(); switchTab('login')">Sign in</a>
+        </p>
+      </form>
+    </div>
+  </div>
+</div>

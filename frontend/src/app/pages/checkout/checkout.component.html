@@ -1,0 +1,121 @@
+<!-- Order Success -->
+<div *ngIf="orderPlaced" class="text-center py-5" [@successAnim]>
+  <div class="success-circle mx-auto mb-4">
+    <div style="font-size:4rem">✅</div>
+  </div>
+  <h2 class="fw-bold text-success">Order Placed Successfully!</h2>
+  <p class="text-muted">Your order ID: <strong class="text-dark font-monospace">{{ orderId }}</strong></p>
+  <p class="text-muted">We'll deliver your items soon. Thank you for shopping with AuraEcommerce!</p>
+  <a routerLink="/products" class="btn btn-primary btn-lg mt-3 px-5">Continue Shopping</a>
+</div>
+
+<!-- Checkout Form -->
+<div class="row g-4" *ngIf="!orderPlaced">
+  <div class="col-lg-7">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-success text-white py-3">
+        <h4 class="mb-0">📦 Checkout</h4>
+      </div>
+      <div class="card-body p-4">
+        <form [formGroup]="checkoutForm" (ngSubmit)="placeOrder()">
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Customer Name</label>
+            <input class="form-control form-control-lg" formControlName="customerName"
+              placeholder="John Doe"
+              [class.is-invalid]="submitted && f['customerName'].errors"
+              [class.is-valid]="submitted && !f['customerName'].errors">
+            <div class="invalid-feedback" [@errorSlide] *ngIf="submitted && f['customerName'].errors">
+              Name is required (minimum 3 characters).
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Delivery Address</label>
+            <textarea class="form-control" rows="3" formControlName="address"
+              placeholder="Flat no., Street, City, Pincode..."
+              [class.is-invalid]="submitted && f['address'].errors"
+              [class.is-valid]="submitted && !f['address'].errors"></textarea>
+            <div class="invalid-feedback" [@errorSlide] *ngIf="submitted && f['address'].errors">
+              Address is required (minimum 10 characters).
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-semibold">Mobile Number</label>
+            <div class="input-group">
+              <span class="input-group-text">+91</span>
+              <input class="form-control form-control-lg" formControlName="mobile"
+                placeholder="10-digit mobile number" type="tel" maxlength="10"
+                [class.is-invalid]="submitted && f['mobile'].errors"
+                [class.is-valid]="submitted && !f['mobile'].errors">
+            </div>
+            <div class="invalid-feedback d-block" *ngIf="submitted && f['mobile'].errors" [@errorSlide]>
+              Enter a valid 10-digit mobile number.
+            </div>
+          </div>
+
+          <!-- Payment method -->
+          <div class="mb-4">
+            <label class="form-label fw-semibold">Payment Method</label>
+            <div class="d-flex gap-3 flex-wrap">
+              <div *ngFor="let pm of paymentMethods"
+                class="payment-method-card"
+                [class.selected]="selectedPayment === pm.value"
+                (click)="selectedPayment = pm.value">
+                <span class="me-1">{{ pm.icon }}</span> {{ pm.label }}
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-warning" *ngIf="cartService.getItems().length === 0">
+            Your cart is empty. <a routerLink="/products">Add items</a> first.
+          </div>
+
+          <button class="btn btn-success btn-lg w-100 fw-semibold ripple-btn" appRipple
+            [disabled]="cartService.getItems().length === 0 || loading">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            {{ loading ? 'Placing Order...' : '✅ Place Order' }}
+          </button>
+          <a class="btn btn-link w-100 mt-2 text-muted" routerLink="/cart">← Back to Cart</a>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Summary -->
+  <div class="col-lg-5">
+    <div class="card border-0 shadow-sm sticky-top" style="top:80px">
+      <div class="card-header bg-light py-3">
+        <h5 class="mb-0">Order Summary</h5>
+      </div>
+      <div class="card-body p-0">
+        <div class="text-muted text-center p-3" *ngIf="cartService.getItems().length === 0">
+          No items in cart.
+        </div>
+        <div *ngFor="let item of cartService.getItems()"
+          class="d-flex align-items-center gap-2 p-3 border-bottom">
+          <img [src]="item.image" class="rounded" width="50" height="40" style="object-fit:cover">
+          <div class="flex-grow-1 min-w-0">
+            <div class="fw-semibold small text-truncate">{{ item.name }}</div>
+            <div class="text-muted small">×{{ item.quantity }}</div>
+          </div>
+          <strong class="text-primary small flex-shrink-0">
+            {{ item.price * item.quantity | currency:'INR':'symbol':'1.0-0' }}
+          </strong>
+        </div>
+        <div class="p-3" *ngIf="cartService.getItems().length > 0">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Shipping</span>
+            <span class="text-success">Free</span>
+          </div>
+          <hr>
+          <div class="d-flex justify-content-between">
+            <strong class="fs-5">Total</strong>
+            <strong class="fs-5 text-primary">{{ cartService.getTotal() | currency:'INR':'symbol':'1.0-0' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

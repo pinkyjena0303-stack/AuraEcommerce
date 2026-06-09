@@ -1,0 +1,103 @@
+<div class="row g-4">
+  <div class="col-lg-8">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+        <h4 class="mb-0">
+          🛒 Shopping Cart
+          <span class="badge bg-warning text-dark ms-2 fs-6" *ngIf="cartService.cartCount() > 0">
+            {{ cartService.cartCount() }}
+          </span>
+        </h4>
+        <div class="d-flex gap-2">
+          <button *ngIf="cartService.getItems().length > 0"
+            class="btn btn-outline-danger btn-sm ripple-btn" appRipple (click)="clearCart()">
+            🗑 Clear all
+          </button>
+          <a class="btn btn-outline-light btn-sm ripple-btn" appRipple routerLink="/products">
+            + Add More
+          </a>
+        </div>
+      </div>
+
+      <div class="card-body p-0">
+        <div class="alert alert-info m-3" *ngIf="cartService.getItems().length === 0">
+          <div class="text-center py-3">
+            <div style="font-size:3rem">🛒</div>
+            <h5 class="mt-2">Your cart is empty</h5>
+            <a routerLink="/products" class="btn btn-primary mt-2 ripple-btn" appRipple>Start Shopping</a>
+          </div>
+        </div>
+
+        <div *ngFor="let item of cartService.getItems(); trackBy: trackByProductId"
+          [@itemAnim]
+          class="cart-item d-flex align-items-center gap-3 p-3 border-bottom">
+          <img [src]="item.image" class="rounded cart-item-img" width="80" height="60"
+            style="object-fit:cover;flex-shrink:0" [alt]="item.name">
+
+          <div class="flex-grow-1 min-w-0">
+            <h6 class="mb-1 fw-semibold text-truncate">{{ item.name }}</h6>
+            <span class="badge bg-secondary small">{{ item.category }}</span>
+          </div>
+
+          <div class="text-center" style="min-width:80px">
+            <div class="text-muted small mb-1">Unit</div>
+            <strong>{{ item.price | currency:'INR':'symbol':'1.0-0' }}</strong>
+          </div>
+
+          <div class="text-center">
+            <div class="text-muted small mb-1">Qty</div>
+            <div class="qty-stepper d-flex align-items-center">
+              <button class="qty-stepper-btn" appRipple
+                (click)="decrement(item.productId)"
+                [attr.aria-label]="item.quantity === 1 ? 'Remove' : 'Decrease'">
+                {{ item.quantity === 1 ? '🗑' : '−' }}
+              </button>
+              <span class="qty-stepper-val">{{ item.quantity }}</span>
+              <button class="qty-stepper-btn" appRipple
+                (click)="increment(item.productId)" aria-label="Increase">+</button>
+            </div>
+          </div>
+
+          <div class="text-center" style="min-width:80px">
+            <div class="text-muted small mb-1">Subtotal</div>
+            <strong class="text-primary">{{ item.price * item.quantity | currency:'INR':'symbol':'1.0-0' }}</strong>
+          </div>
+
+          <button class="btn btn-outline-danger btn-sm" appRipple
+            (click)="removeItem(item.productId, item.name)" title="Remove">✕</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order Summary with animated total -->
+  <div class="col-lg-4" *ngIf="cartService.getItems().length > 0">
+    <div class="card border-0 shadow-sm sticky-top" style="top:80px">
+      <div class="card-header bg-success text-white py-3">
+        <h5 class="mb-0">Order Summary</h5>
+      </div>
+      <div class="card-body">
+        <div class="d-flex justify-content-between mb-2">
+          <span>Items ({{ cartService.cartCount() }})</span>
+          <span>{{ formatINR(cartService.getTotal()) }}</span>
+        </div>
+        <div class="d-flex justify-content-between mb-2">
+          <span>Shipping</span>
+          <span class="text-success fw-semibold">Free</span>
+        </div>
+        <hr>
+        <div class="d-flex justify-content-between mb-3 align-items-center">
+          <strong class="fs-5">Total</strong>
+          <!-- Animated total -->
+          <strong class="fs-4 text-primary animated-total" [@totalAnim]="displayTotal()">
+            {{ formatINR(displayTotal()) }}
+          </strong>
+        </div>
+        <a class="btn btn-success btn-lg w-100 fw-semibold ripple-btn" appRipple routerLink="/checkout">
+          Proceed to Checkout →
+        </a>
+        <a class="btn btn-link w-100 mt-1 text-muted" routerLink="/products">← Continue Shopping</a>
+      </div>
+    </div>
+  </div>
+</div>
